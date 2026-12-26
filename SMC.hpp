@@ -3,9 +3,6 @@
 // clang-format off
 /* === MODULE MANIFEST V2 ===
 module_description: 滑模控制器集合，提供 ESMC、EISMC、TSMC、STSMC 和 VGESMC
-constructor_args: []
-template_args: []
-required_hardware: []
 depends: []
 === END MANIFEST === */
 // clang-format on
@@ -25,6 +22,8 @@ depends: []
  */
 class SMC : public LibXR::Application {
  public:
+  SMC() = default;
+
   SMC(LibXR::HardwareContainer& hw, LibXR::ApplicationManager& app) {
     UNUSED(hw);
     UNUSED(app);

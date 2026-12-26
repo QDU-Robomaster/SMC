@@ -50,3 +50,30 @@ TSMC 保留源实现的终端/线性面硬切换。STSMC 保留源实现的饱�
 VGESMC 的切换增益按 `eta * (abs(e) + abs(e_dot))` 计算。
 本次整理不改变这些实验实现，也不额外声称有限时间收敛、无抖振或跨机构参数可直接复用。
 参数应根据目标机构和驱动接口选取。
+
+## XRobot 1.0.1 适配
+
+模块声明使用 XRobot 1.0 格式，仅保留 `module_description` 和 `depends`；构造参数由工具直接解析 C++。已移除会被 1.0.1 拒绝的旧字段 `constructor_args`、`template_args`、`required_hardware`。入口增加无参构造，供 1.0.1 直接生成；原 `(hw, app)` 构造保留。控制律与五个控制器的接口保持不变。
+
+在完整 BSP 的 `Modules/modules.yaml` 中固定工具版本，并将本模块加入原有列表：
+
+```yaml
+xrobot: 1.0.1
+modules:
+  - QDU-Robomaster/SMC@main
+```
+
+此请求需在仓库发布本次适配后使用；BSP 还需配置提供该模块的源索引。运行 `xrobot setup` 生成并提交 `xrobot.lock`，后续用 `xrobot setup --frozen` 重现依赖。不要用本示例覆盖 BSP 已有的其他模块。
+
+SMC 是控制器集合，调用模块通过 `#include "SMC.hpp"` 使用各算法；通常不需要在 `User/xrobot.yaml` 创建空的 SMC 实例。如需创建入口实例，1.0.1 配置格式为：
+
+```yaml
+modules:
+  - module: QDU-Robomaster/SMC
+    id: smc
+    args: []
+settings:
+  monitor_sleep_ms: 1000
+```
+
+调用 SMC 的模块应在自身 manifest 的 `depends` 中声明 `QDU-Robomaster/SMC@main`。LibXR C++ 库版本与 XRobot 工具版本分别管理；本次模块声明适配不代表所有 LibXR 版本或整机固件均已验证。
